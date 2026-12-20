@@ -1,51 +1,55 @@
-name: Build APK
-on:
-  workflow_dispatch:
-  push:
-    branches: [main]
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facebook Lite (mô phỏng)</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{font-family:Arial,sans-serif;background:#f0f2f5;max-width:480px;margin:auto}
+  header{background:#1877f2;color:#fff;padding:12px 16px;font-size:22px;font-weight:bold;position:sticky;top:0}
+  .box{background:#fff;padding:12px;margin-bottom:8px;display:flex;gap:10px}
+  .box input{flex:1;border:1px solid #ccc;border-radius:20px;padding:8px 14px}
+  .av{width:40px;height:40px;border-radius:50%;background:#1877f2;color:#fff;
+      display:flex;align-items:center;justify-content:center;font-weight:bold}
+  .post{background:#fff;margin-bottom:8px;padding:12px}
+  .head{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+  .head small{color:#65676b}
+  .acts{display:flex;justify-content:space-around;border-top:1px solid #eee;margin-top:10px;padding-top:8px}
+  .acts button{background:none;border:0;color:#65676b;font-size:14px}
+  .acts button.on{color:#1877f2;font-weight:bold}
+</style>
+</head>
+<body>
+<header>facebook lite</header>
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+<div class="box">
+  <div class="av">B</div>
+  <input id="txt" placeholder="Bạn đang nghĩ gì?">
+  <button onclick="dang()">Đăng</button>
+</div>
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
+<div id="feed">
+  <div class="post">
+    <div class="head"><div class="av">A</div><div><b>Nguyễn Văn A</b><br><small>Vừa xong</small></div></div>
+    <p>Xin chào, đây là giao diện nhẹ mô phỏng!</p>
+    <div class="acts"><button onclick="like(this)">👍 Thích</button><button>💬 Bình luận</button><button>↗ Chia sẻ</button></div>
+  </div>
+</div>
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Tìm index.html
-        run: |
-          FILE=$(find . -name index.html -not -path "./node_modules/*" -not -path "./.git/*" | head -n 1)
-          if [ -z "$FILE" ]; then
-            echo "KHONG TIM THAY index.html TRONG REPO NAY"
-            ls -R
-            exit 1
-          fi
-          echo "Tim thay: $FILE"
-          mkdir -p www
-          cp "$FILE" www/index.html
-
-      - name: Cài Capacitor
-        run: |
-          npm init -y
-          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "Facebook Lite" com.ssss.fblite --web-dir=www
-          npx cap add android
-          npx cap sync android
-
-      - name: Build APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: app-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+<script>
+function like(b){b.classList.toggle('on')}
+function dang(){
+  const t=document.getElementById('txt');
+  if(!t.value.trim())return;
+  const d=document.createElement('div');
+  d.className='post';
+  d.innerHTML='<div class="head"><div class="av">B</div><div><b>Bạn</b><br><small>Vừa xong</small></div></div><p></p>'
+    +'<div class="acts"><button onclick="like(this)">👍 Thích</button><button>💬 Bình luận</button><button>↗ Chia sẻ</button></div>';
+  d.querySelector('p').textContent=t.value;
+  document.getElementById('feed').prepend(d);
+  t.value='';
+}
+</script>
+</body>
+</html>
